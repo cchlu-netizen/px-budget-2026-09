@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2026年9月平鎮店業績預估 · 中秋 D-Day 分析</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+:root{--px:#e2001a;--ink:#1a1a1a;--bg:#f4f5f7;--card:#fff;--mut:#6b7280;--gold:#c8961e}
+*{box-sizing:border-box}body{margin:0;font-family:"Microsoft JhengHei","PingFang TC",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6}
+.wrap{max-width:1180px;margin:0 auto;padding:24px 18px 60px}
+.hero{background:linear-gradient(135deg,#e2001a,#a30014);color:#fff;border-radius:18px;padding:28px 30px;box-shadow:0 10px 30px rgba(226,0,26,.25)}
+.hero h1{margin:0 0 6px;font-size:26px}.hero .sub{opacity:.92;font-size:14px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-top:20px}
+.kpi{background:rgba(255,255,255,.14);border-radius:12px;padding:14px 16px}
+.kpi .n{font-size:23px;font-weight:800}.kpi .l{font-size:12px;opacity:.9}
+.card{background:var(--card);border-radius:16px;padding:22px;margin-top:22px;box-shadow:0 2px 12px rgba(0,0,0,.06)}
+.card h2{margin:0 0 4px;font-size:19px}.card .desc{color:var(--mut);font-size:13px;margin:0 0 16px}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.ctrl button{border:1px solid #ddd;background:#fff;border-radius:20px;padding:6px 14px;font-size:13px;cursor:pointer;transition:.15s}
+.ctrl button:hover,.ctrl button.on{background:var(--px);color:#fff;border-color:var(--px)}
+.ctrl input[type=range]{flex:1;min-width:180px;accent-color:var(--px)}
+.chart-box{position:relative;height:340px}
+.evrow{display:flex;gap:6px;margin-top:8px;font-size:11px;color:var(--mut);flex-wrap:wrap;min-height:20px}
+.evtag{background:#fff4e0;color:var(--gold);border:1px solid #f0d9a8;border-radius:6px;padding:1px 7px;font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:7px 8px;text-align:right;border-bottom:1px solid #eee}th{background:#faf0f1;color:#a30014;position:sticky;top:0}
+td.d,th.d,td.w,th.w{text-align:center}tr.peak{background:#fff8ec}tr.peak td{font-weight:700}
+td.ev{text-align:left;color:var(--gold);font-weight:700;font-size:12px}
+.tbl-scroll{max-height:520px;overflow:auto;border-radius:10px;border:1px solid #eee}
+.note{font-size:12px;color:var(--mut);margin-top:14px;padding:12px 14px;background:#f8f9fa;border-left:3px solid var(--px);border-radius:0 8px 8px 0}
+.up{color:#dc2626}.g{color:#16a34a;font-weight:700}
+@media(max-width:640px){.chart-box{height:280px}.hero{padding:22px}}
+</style></head><body><div class="wrap">
+<div class="hero">
+<h1>2026 年 9 月 · 平鎮店業績預估</h1>
+<div class="sub">中秋節 D-Day 模式　·　D0 = 2026/9/25（週五）　↔　2025/10/6（週一）　·　店號 780100</div>
+<div class="kpis" id="kpis"></div>
+</div>
+
+<div class="card">
+<h2>📅 圖一　日曆對齊：2025 實際 vs 2026 預估</h2>
+<p class="desc">同日曆日比較。可見 <b>2025 高峰在月初（中元 9/6）</b>，<b>2026 高峰移到月底（中秋 9/25 連假）</b>——這正是 D-Day 模式要修正的錯位。</p>
+<div class="ctrl" id="c1btns"></div>
+<div class="ctrl"><span style="font-size:12px;color:#6b7280">起始</span><input type="range" id="s1" min="0" value="0"></div>
+<div class="chart-box"><canvas id="ch1"></canvas></div>
+<div class="evrow" id="ev1"></div>
+</div>
+
+<div class="card">
+<h2>🎯 圖二　中秋 D-Day 對齊：距中秋第幾天</h2>
+<p class="desc">以各年中秋為 D0 對齊（2026/9/25 ↔ 2025/10/6）。兩年採購曲線疊合，驗證 <b>節前最後一個週末＝全月高峰</b>。2026 中秋落在週五、連假前移，高峰集中在 D-1～D+2（9/24–9/27）。</p>
+<div class="ctrl" id="c2btns"></div>
+<div class="ctrl"><span style="font-size:12px;color:#6b7280">起始</span><input type="range" id="s2" min="0" value="0"></div>
+<div class="chart-box"><canvas id="ch2"></canvas></div>
+<div class="evrow" id="ev2"></div>
+</div>
+
+<div class="card">
+<h2>📊 每日預估明細（含生鮮）</h2>
+<p class="desc">2026 預估加總嚴格＝月預算 169,824 仟元；生鮮加總＝38,210 仟元（佔比 22.5%）。單位：仟元。</p>
+<div class="tbl-scroll"><table id="tbl"><thead><tr>
+<th class="d">日期</th><th class="w">週</th><th>D-中秋</th><th>2025實際</th><th>2026預估</th><th>成長率</th><th>生鮮預估</th><th>生鮮佔比</th><th class="ev">事件</th>
+</tr></thead><tbody></tbody></table></div>
+<div class="note">★ <b>預估邏輯</b>：以 2025 各週別正常日均值為基準（+10% 成長對齊月預算），中秋叢集（9/23–9/28）依「距中秋天數＋星期」把 2025 中秋（10/6）採購高峰前移到 2026 週五中秋長週末。<br>
+★ <b>生鮮</b>：官方 2026 年 9 月生鮮目標於來源表尚未填列，暫以 <b>2025 年 9 月生鮮佔比 22.5%</b> × 新月預算推估為 38,210 仟元；待官方數字確定可再校正。中秋大採買日生鮮佔比略降（大宗量販、烤肉／柚），平日回升約 25%。</div>
+</div>
+</div>
+
+<script>
+const D={"labels": ["9/1(二)", "9/2(三)", "9/3(四)", "9/4(五)", "9/5(六)", "9/6(日)", "9/7(一)", "9/8(二)", "9/9(三)", "9/10(四)", "9/11(五)", "9/12(六)", "9/13(日)", "9/14(一)", "9/15(二)", "9/16(三)", "9/17(四)", "9/18(五)", "9/19(六)", "9/20(日)", "9/21(一)", "9/22(二)", "9/23(三)", "9/24(四)", "9/25(五)", "9/26(六)", "9/27(日)", "9/28(一)", "9/29(二)", "9/30(三)"], "y25": [6075, 6655, 6701, 10902, 12106, 11683, 6592, 2878, 3033, 2892, 2830, 3090, 6473, 6520, 2956, 3113, 2778, 2616, 3147, 6846, 7164, 3116, 3073, 3239, 2965, 3182, 6284, 6452, 5883, 3154], "y26": [3696, 3572, 3275, 3751, 8010, 8229, 3588, 3696, 3572, 3275, 3751, 8010, 8229, 3588, 3696, 3572, 3275, 3751, 8010, 8229, 3588, 4029, 6013, 9140, 10824, 12748, 11907, 5532, 3696, 3572], "ev25": ["", "", "", "", "", "中元", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "教師", "", ""], "ev26": ["", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "★中秋節", "", "", "教師節", "", ""], "p25": [{"D": -30, "v": 11683, "lab": "9/6(日)", "ev": "中元"}, {"D": -29, "v": 6592, "lab": "9/7(一)", "ev": ""}, {"D": -28, "v": 2878, "lab": "9/8(二)", "ev": ""}, {"D": -27, "v": 3033, "lab": "9/9(三)", "ev": ""}, {"D": -26, "v": 2892, "lab": "9/10(四)", "ev": ""}, {"D": -25, "v": 2830, "lab": "9/11(五)", "ev": ""}, {"D": -24, "v": 3090, "lab": "9/12(六)", "ev": ""}, {"D": -23, "v": 6473, "lab": "9/13(日)", "ev": ""}, {"D": -22, "v": 6520, "lab": "9/14(一)", "ev": ""}, {"D": -21, "v": 2956, "lab": "9/15(二)", "ev": ""}, {"D": -20, "v": 3113, "lab": "9/16(三)", "ev": ""}, {"D": -19, "v": 2778, "lab": "9/17(四)", "ev": ""}, {"D": -18, "v": 2616, "lab": "9/18(五)", "ev": ""}, {"D": -17, "v": 3147, "lab": "9/19(六)", "ev": ""}, {"D": -16, "v": 6846, "lab": "9/20(日)", "ev": ""}, {"D": -15, "v": 7164, "lab": "9/21(一)", "ev": ""}, {"D": -14, "v": 3116, "lab": "9/22(二)", "ev": ""}, {"D": -13, "v": 3073, "lab": "9/23(三)", "ev": ""}, {"D": -12, "v": 3239, "lab": "9/24(四)", "ev": ""}, {"D": -11, "v": 2965, "lab": "9/25(五)", "ev": ""}, {"D": -10, "v": 3182, "lab": "9/26(六)", "ev": ""}, {"D": -9, "v": 6284, "lab": "9/27(日)", "ev": ""}, {"D": -8, "v": 6452, "lab": "9/28(一)", "ev": "教師"}, {"D": -7, "v": 5883, "lab": "9/29(二)", "ev": ""}, {"D": -6, "v": 3154, "lab": "9/30(三)", "ev": ""}, {"D": -5, "v": 5823, "lab": "10/1(三)", "ev": ""}, {"D": -4, "v": 3330, "lab": "10/2(四)", "ev": ""}, {"D": -3, "v": 5005, "lab": "10/3(五)", "ev": ""}, {"D": -2, "v": 10216, "lab": "10/4(六)", "ev": ""}, {"D": -1, "v": 9721, "lab": "10/5(日)", "ev": ""}, {"D": 0, "v": 6003, "lab": "10/6(一)", "ev": "中秋"}, {"D": 1, "v": 3180, "lab": "10/7(二)", "ev": ""}, {"D": 2, "v": 7822, "lab": "10/8(三)", "ev": ""}, {"D": 3, "v": 2896, "lab": "10/9(四)", "ev": "補雙十"}, {"D": 4, "v": 7214, "lab": "10/10(五)", "ev": "雙十"}, {"D": 5, "v": 6829, "lab": "10/11(六)", "ev": ""}, {"D": 6, "v": 5781, "lab": "10/12(日)", "ev": ""}], "p26": [{"D": -24, "v": 3696, "lab": "9/1(二)", "ev": ""}, {"D": -23, "v": 3572, "lab": "9/2(三)", "ev": ""}, {"D": -22, "v": 3275, "lab": "9/3(四)", "ev": ""}, {"D": -21, "v": 3751, "lab": "9/4(五)", "ev": ""}, {"D": -20, "v": 8010, "lab": "9/5(六)", "ev": ""}, {"D": -19, "v": 8229, "lab": "9/6(日)", "ev": ""}, {"D": -18, "v": 3588, "lab": "9/7(一)", "ev": ""}, {"D": -17, "v": 3696, "lab": "9/8(二)", "ev": ""}, {"D": -16, "v": 3572, "lab": "9/9(三)", "ev": ""}, {"D": -15, "v": 3275, "lab": "9/10(四)", "ev": ""}, {"D": -14, "v": 3751, "lab": "9/11(五)", "ev": ""}, {"D": -13, "v": 8010, "lab": "9/12(六)", "ev": ""}, {"D": -12, "v": 8229, "lab": "9/13(日)", "ev": ""}, {"D": -11, "v": 3588, "lab": "9/14(一)", "ev": ""}, {"D": -10, "v": 3696, "lab": "9/15(二)", "ev": ""}, {"D": -9, "v": 3572, "lab": "9/16(三)", "ev": ""}, {"D": -8, "v": 3275, "lab": "9/17(四)", "ev": ""}, {"D": -7, "v": 3751, "lab": "9/18(五)", "ev": ""}, {"D": -6, "v": 8010, "lab": "9/19(六)", "ev": ""}, {"D": -5, "v": 8229, "lab": "9/20(日)", "ev": ""}, {"D": -4, "v": 3588, "lab": "9/21(一)", "ev": ""}, {"D": -3, "v": 4029, "lab": "9/22(二)", "ev": ""}, {"D": -2, "v": 6013, "lab": "9/23(三)", "ev": ""}, {"D": -1, "v": 9140, "lab": "9/24(四)", "ev": ""}, {"D": 0, "v": 10824, "lab": "9/25(五)", "ev": "★中秋節"}, {"D": 1, "v": 12748, "lab": "9/26(六)", "ev": ""}, {"D": 2, "v": 11907, "lab": "9/27(日)", "ev": ""}, {"D": 3, "v": 5532, "lab": "9/28(一)", "ev": "教師節"}, {"D": 4, "v": 3696, "lab": "9/29(二)", "ev": ""}, {"D": 5, "v": 3572, "lab": "9/30(三)", "ev": ""}], "budget": 169824, "y25tot": 154398, "fresh": 38210, "ftgt": 38210};
+const FR=[914, 883, 809, 927, 1901, 1953, 887, 914, 883, 809, 927, 1901, 1953, 887, 914, 883, 809, 927, 1901, 1953, 887, 1036, 1189, 1672, 1926, 2328, 2237, 1203, 914, 883];
+const nf=n=>n.toLocaleString();
+document.getElementById('kpis').innerHTML=[
+ ['月預算',nf(D.budget)+' <span style=font-size:12px>仟</span>'],
+ ['較 2025','+10.0%'],
+ ['2025 實際',nf(D.y25tot)+' <span style=font-size:12px>仟</span>'],
+ ['生鮮預估',nf(D.fresh)+' <span style=font-size:12px>仟</span>'],
+ ['生鮮佔比','22.5%'],
+].map(k=>'<div class="kpi"><div class="n">'+k[1]+'</div><div class="l">'+k[0]+'</div></div>').join('');
+
+const peakSet=new Set(['9/25','9/26','9/27','9/24']);
+let tb=document.querySelector('#tbl tbody');
+D.labels.forEach((lb,i)=>{
+ const md=lb.split('(')[0],w=lb.match(/\((.)\)/)[1];
+ const gr=(D.y26[i]/D.y25[i]-1)*100;
+ const dl=D.p26[i].D, dlab=dl>0?'D+'+dl:(dl===0?'D0':'D'+dl);
+ const ev=D.ev26[i]?D.ev26[i]:(D.ev25[i]?'(25:'+D.ev25[i]+')':'');
+ const fp=(FR[i]/D.y26[i]*100).toFixed(1);
+ const cls=peakSet.has(md)?' class="peak"':'';
+ tb.innerHTML+='<tr'+cls+'><td class="d">'+md+'</td><td class="w">'+w+'</td><td>'+dlab+'</td><td>'+nf(D.y25[i])+'</td><td><b>'+nf(D.y26[i])+'</b></td><td class="'+(gr>=0?'g':'up')+'">'+(gr>=0?'+':'')+gr.toFixed(0)+'%</td><td>'+nf(FR[i])+'</td><td>'+fp+'%</td><td class="ev">'+ev+'</td></tr>';
+});
+
+function mkChart(cid,evId,labels,series,evs){
+ const ctx=document.getElementById(cid);
+ let win=labels.length,start=0;
+ const ch=new Chart(ctx,{type:'line',data:{labels:[],datasets:series.map(s=>({label:s.name,data:[],borderColor:s.c,backgroundColor:s.c+'22',tension:.4,borderWidth:s.w||2,pointRadius:2,pointHoverRadius:5,fill:s.fill||false,borderDash:s.dash||[],spanGaps:true}))},
+  options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
+   plugins:{legend:{position:'top'},tooltip:{callbacks:{afterBody:(it)=>{const idx=start+it[0].dataIndex;const e=evs[idx];return e&&e.length?'事件: '+e:'';}}}},
+   scales:{y:{title:{display:true,text:'仟元'},grid:{color:'#f0f0f0'}},x:{ticks:{maxRotation:0,autoSkip:true,maxTicksLimit:12}}}}});
+ function render(){
+  const end=Math.min(start+win,labels.length);
+  ch.data.labels=labels.slice(start,end);
+  series.forEach((s,k)=>ch.data.datasets[k].data=s.data.slice(start,end));
+  ch.update();
+  const box=document.getElementById(evId);box.innerHTML='';
+  for(let i=start;i<end;i++){if(evs[i]&&evs[i].length){box.innerHTML+='<span class="evtag">'+labels[i].split('(')[0]+' '+evs[i]+'</span>';}}
+ }
+ return {render,setStart:v=>{start=+v;render();},setWin:v=>{win=v;render();}};
+}
+
+const ev1arr=D.labels.map((_,i)=>[D.ev25[i]?'25:'+D.ev25[i]:'',D.ev26[i]?'26:'+D.ev26[i]:''].filter(Boolean).join(' '));
+const c1=mkChart('ch1','ev1',D.labels,
+ [{name:'2025 實際',c:'#9ca3af',data:D.y25,dash:[5,4]},{name:'2026 預估',c:'#e2001a',data:D.y26,w:3,fill:true}],ev1arr);
+document.getElementById('s1').max=Math.max(0,D.labels.length-14);
+document.getElementById('s1').oninput=e=>c1.setStart(e.target.value);
+[['全月30天',0],['前半月',1],['中秋前後',2]].forEach((b)=>{
+ const btn=document.createElement('button');btn.textContent=b[0];btn.onclick=()=>{
+  document.querySelectorAll('#c1btns button').forEach(x=>x.classList.remove('on'));btn.classList.add('on');
+  if(b[1]===2){c1.setWin(14);document.getElementById('s1').value=16;c1.setStart(16);}
+  else if(b[1]===0){c1.setWin(30);document.getElementById('s1').value=0;c1.setStart(0);}
+  else {c1.setWin(14);document.getElementById('s1').value=0;c1.setStart(0);}
+ };document.getElementById('c1btns').appendChild(btn);});
+c1.setWin(30);c1.setStart(0);document.querySelector('#c1btns button').classList.add('on');
+
+const dset=Array.from(new Set([].concat(D.p25.map(x=>x.D),D.p26.map(x=>x.D)))).sort((a,b)=>a-b);
+const dl=dset.map(x=>x>0?'D+'+x:(x===0?'D0':'D'+x));
+const m25={},m26={};D.p25.forEach(x=>m25[x.D]=x);D.p26.forEach(x=>m26[x.D]=x);
+const y25d=dset.map(x=>m25[x]?m25[x].v:null),y26d=dset.map(x=>m26[x]?m26[x].v:null);
+const ev2arr=dset.map(x=>{let s=[];if(m25[x]&&m25[x].ev)s.push('25:'+m25[x].ev);if(m26[x]&&m26[x].ev)s.push('26:'+m26[x].ev);return s.join(' ');});
+const c2=mkChart('ch2','ev2',dl,
+ [{name:'2025（對齊 10/6）',c:'#9ca3af',data:y25d,dash:[5,4]},{name:'2026（對齊 9/25）',c:'#e2001a',data:y26d,w:3,fill:true}],ev2arr);
+document.getElementById('s2').oninput=e=>c2.setStart(e.target.value);
+[['全區間',0],['中秋前後(D-10~D+5)',1]].forEach((b)=>{
+ const btn=document.createElement('button');btn.textContent=b[0];btn.onclick=()=>{
+  document.querySelectorAll('#c2btns button').forEach(x=>x.classList.remove('on'));btn.classList.add('on');
+  if(b[1]===1){const st=Math.max(0,dset.indexOf(-10));c2.setWin(16);document.getElementById('s2').max=Math.max(0,dl.length-16);document.getElementById('s2').value=st;c2.setStart(st);}
+  else {c2.setWin(dl.length);document.getElementById('s2').max=0;document.getElementById('s2').value=0;c2.setStart(0);}
+ };document.getElementById('c2btns').appendChild(btn);});
+c2.setWin(dl.length);c2.setStart(0);document.querySelector('#c2btns button').classList.add('on');
+</script>
+</body></html>
